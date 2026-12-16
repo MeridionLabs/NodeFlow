@@ -5,7 +5,7 @@ import path from "node:path";
 
 const root = process.cwd();
 
-test("data/catalog.json parses and every entry has id and title", () => {
+test("data/catalog.json parses and every entry has id, title, and status", () => {
   const catalogPath = path.join(root, "data", "catalog.json");
   const raw = fs.readFileSync(catalogPath, "utf8");
   const items = JSON.parse(raw);
@@ -18,6 +18,8 @@ test("data/catalog.json parses and every entry has id and title", () => {
     assert.ok(item.id.length > 0, "catalog item id must be non-empty");
     assert.equal(typeof item.title, "string", "catalog item title must be a string");
     assert.ok(item.title.length > 0, "catalog item title must be non-empty");
+    assert.equal(typeof item.status, "string", "catalog item status must be a string");
+    assert.ok(item.status.trim().length > 0, "catalog item status must be non-empty");
   }
 });
 
