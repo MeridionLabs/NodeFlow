@@ -5,19 +5,42 @@ import path from "node:path";
 
 const root = process.cwd();
 
-test("data/catalog.json parses and every entry has id and title", () => {
-  const catalogPath = path.join(root, "data", "catalog.json");
-  const raw = fs.readFileSync(catalogPath, "utf8");
-  const items = JSON.parse(raw);
-
+/**
+ * Validates that catalog data is a non-empty array of items with required string fields.
+ * @param {unknown} items
+ */
+function validateCatalog(items) {
   assert.ok(Array.isArray(items), "catalog.json must be a JSON array");
   assert.ok(items.length >= 1, "catalog.json must contain at least one entry");
 
   for (const item of items) {
-    assert.equal(typeof item.id, "string", "catalog item id must be a string");
-    assert.ok(item.id.length > 0, "catalog item id must be non-empty");
-    assert.equal(typeof item.title, "string", "catalog item title must be a string");
-    assert.ok(item.title.length > 0, "catalog item title must be non-empty");
+    assert.ok(
+      item && typeof item === "object" && !Array.isArray(item),
+      "catalog item must be an object"
+    );
+    for (const field of ["id", "title", "status"]) {
+      assert.equal(typeof item[field], "string", `catalog item ${field} must be a string`);
+      assert.ok(item[field].trim().length > 0, `catalog item ${field} must be non-empty`);
+    }
+  }
+}
+
+test("data/catalog.json parses and every entry has id, title, and status", () => {
+  const catalogPath = path.join(root, "data", "catalog.json");
+  const raw = fs.readFileSync(catalogPath, "utf8");
+  const items = JSON.parse(raw);
+
+  validateCatalog(items);
+});
+
+test("validateCatalog rejects missing, non-string, or empty status", () => {
+  const invalidStatuses = [undefined, null, 123, "", "   "];
+  for (const status of invalidStatuses) {
+    const entry =
+      status === undefined
+        ? { id: "rate-limiter", title: "Rate Limiter" }
+        : { id: "rate-limiter", title: "Rate Limiter", status };
+    assert.throws(() => validateCatalog([entry]), /catalog item status must be/);
   }
 });
 
