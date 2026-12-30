@@ -48,6 +48,12 @@ npm start
 
 ---
 
+## System Design Glossary
+
+See the [system design glossary](docs/glossary.md) for beginner-friendly definitions and examples of common distributed-systems terms.
+
+---
+
 ## Roadmap
 
 See [docs/roadmap.md](docs/roadmap.md) for the full 13-week plan (`v0.1.0` Concept Labs & Core → `v0.2.0` Canvas & Failure Injection → `v1.0.0` Grader, Exports, TypeScript/React Flow & Docker) plus post-program `future-scope` ideas.
