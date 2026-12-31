@@ -59,9 +59,9 @@ For request-based systems, it is often measured as requests per second (RPS).
 
 For example, if a service completes 600 requests in 10 seconds:
 
-\[
+$$
 RPS = \frac{600}{10} = 60
-\]
+$$
 
 The service has an average throughput of 60 requests per second during that interval.
 
@@ -76,9 +76,9 @@ A system can have high throughput while some requests still experience high late
 
 Little's Law describes the relationship between the average number of items in a system, their arrival rate, and the average time they spend in the system.
 
-\[
+$$
 L = \lambda \times W
-\]
+$$
 
 Where:
 
@@ -92,17 +92,17 @@ Imagine a service receives 20 requests per second. Each request spends an averag
 
 Applying Little's Law:
 
-\[
+$$
 L = 20 \times 2 = 40
-\]
+$$
 
 On average, 40 requests are in the system at a given time. This includes requests waiting in a queue and requests currently being processed.
 
 Now suppose the average time in the system increases to 4 seconds while the arrival rate remains 20 requests per second:
 
-\[
+$$
 L = 20 \times 4 = 80
-\]
+$$
 
 The average number of requests in the system increases to 80.
 
@@ -128,9 +128,9 @@ This condition is called **queue saturation**.
 
 For a simple single-server model, utilization can be represented as:
 
-\[
+$$
 \rho = \frac{\lambda}{\mu}
-\]
+$$
 
 Where:
 
@@ -139,9 +139,9 @@ Where:
 
 If a server processes 100 requests per second and receives 75 requests per second:
 
-\[
+$$
 \rho = \frac{75}{100} = 0.75
-\]
+$$
 
 Its utilization is 75%.
 
