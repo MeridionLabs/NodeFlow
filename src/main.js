@@ -1,16 +1,20 @@
+import { createEmptyState } from "./ui/empty-state.js";
+
 async function init() {
   const app = document.getElementById("app");
+
   if (!app) {
     return;
   }
 
   try {
     const res = await fetch("./data/catalog.json");
+
     if (!res.ok) {
       throw new Error(`HTTP ${res.status}`);
     }
-    const items = await res.json();
 
+    const items = await res.json();
     const heading = document.createElement("h2");
     heading.textContent = "Starter Catalog";
 
@@ -26,7 +30,12 @@ async function init() {
 
     app.replaceChildren(heading, list);
   } catch {
-    app.textContent = "Could not load the catalog.";
+    const errorState = createEmptyState({
+      title: "Catalog unavailable",
+      description: "We couldn't load the catalog. Please check your connection and try again."
+    });
+
+    app.replaceChildren(errorState);
   }
 }
 
