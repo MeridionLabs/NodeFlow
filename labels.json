@@ -102,7 +102,7 @@
   {
     "name": "ready",
     "color": "1d76db",
-    "description": "Triaged and unblocked; available to claim via /claim"
+    "description": "Triaged and unblocked; available to self-assign via /assign"
   },
   {
     "name": "claimed",
