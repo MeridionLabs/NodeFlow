@@ -59,6 +59,136 @@ function paragraph(text) {
   return p;
 }
 
+export function normalizeCategory(category) {
+  if (typeof category !== "string") {
+    return "";
+  }
+  return category
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_-]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+export function formatCategoryLabel(category) {
+  if (typeof category !== "string") {
+    return "";
+  }
+  return category
+    .split(/[-_\s]+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+    .join(" ");
+}
+
+export function getCategories(items) {
+  if (!Array.isArray(items)) {
+    return [];
+  }
+  const categories = new Set();
+  for (const item of items) {
+    if (!item || typeof item !== "object") {
+      continue;
+    }
+    const normalized = normalizeCategory(item.category);
+    if (normalized !== "") {
+      categories.add(normalized);
+    }
+  }
+  return Array.from(categories).sort((a, b) => a.localeCompare(b));
+}
+
+export function filterCatalog(items, query, category) {
+  if (!Array.isArray(items)) {
+    return [];
+  }
+  const normalizedQuery =
+    typeof query === "string"
+      ? query.trim().toLowerCase()
+      : String(query ?? "")
+          .trim()
+          .toLowerCase();
+  const selectedCategory = normalizeCategory(category);
+
+  return items.filter((item) => {
+    if (!item || typeof item !== "object") {
+      return false;
+    }
+    const matchesCategory =
+      selectedCategory === "" || normalizeCategory(item.category) === selectedCategory;
+    const matchesQuery =
+      normalizedQuery === "" ||
+      (typeof item.title === "string" && item.title.toLowerCase().includes(normalizedQuery));
+    return matchesCategory && matchesQuery;
+  });
+}
+
+function badge(text, className) {
+  const span = document.createElement("span");
+  span.className = className ? `catalog-badge ${className}` : "catalog-badge";
+  span.textContent = text;
+  return span;
+}
+
+export function catalogItemNode(item) {
+  const li = document.createElement("li");
+  li.className = "catalog-item";
+
+  const link = document.createElement("a");
+  link.className = "catalog-item-link";
+  link.href = `#/labs/${encodeURIComponent(item.id)}`;
+  link.textContent = item.title;
+
+  const meta = document.createElement("div");
+  meta.className = "catalog-item-meta";
+
+  if (typeof item.difficulty === "string" && item.difficulty.trim() !== "") {
+    const difficultyLabel = formatCategoryLabel(item.difficulty);
+    const difficultySlug = item.difficulty
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+    if (difficultyLabel !== "") {
+      const difficultyBadge = badge(difficultyLabel, "catalog-badge-difficulty");
+      if (difficultySlug !== "") {
+        difficultyBadge.dataset.difficulty = difficultySlug;
+      }
+      meta.append(difficultyBadge);
+    }
+  }
+
+  if (typeof item.status === "string" && item.status.trim() !== "") {
+    meta.append(badge(item.status.trim(), "catalog-badge-status"));
+  }
+
+  li.append(link);
+  if (meta.childNodes.length > 0) {
+    li.append(meta);
+  }
+  return li;
+}
+
+export function emptyStateNode(query, category) {
+  const trimmedQuery = typeof query === "string" ? query.trim() : String(query ?? "").trim();
+  const selectedCategory = normalizeCategory(category);
+  let message = "No catalog items are available right now.";
+
+  if (trimmedQuery !== "" && selectedCategory !== "") {
+    message = `No catalog items match "${trimmedQuery}" in ${formatCategoryLabel(selectedCategory)}.`;
+  } else if (trimmedQuery !== "") {
+    message = `No catalog items match "${trimmedQuery}".`;
+  } else if (selectedCategory !== "") {
+    message = `No catalog items found in ${formatCategoryLabel(selectedCategory)}.`;
+  }
+
+  const p = paragraph(message);
+  p.className = "catalog-empty";
+  p.setAttribute("role", "status");
+  p.setAttribute("aria-live", "polite");
+  return p;
+}
+
 async function homeNodes() {
   const nodes = [heading("Starter Catalog")];
 
@@ -68,20 +198,77 @@ async function homeNodes() {
       throw new Error(`HTTP ${res.status}`);
     }
     const items = await res.json();
-    const list = document.createElement("ul");
-    list.className = "catalog-list";
-
-    for (const item of items) {
-      const li = document.createElement("li");
-      li.className = "catalog-item";
-      const link = document.createElement("a");
-      link.href = `#/labs/${encodeURIComponent(item.id)}`;
-      link.textContent = `${item.title} (${item.status})`;
-      li.append(link);
-      list.append(li);
+    if (!Array.isArray(items)) {
+      throw new Error("Invalid catalog format");
     }
 
-    nodes.push(list);
+    const controls = document.createElement("div");
+    controls.className = "catalog-controls";
+    controls.setAttribute("role", "search");
+    controls.setAttribute("aria-label", "Filter catalog");
+
+    const searchField = document.createElement("div");
+    searchField.className = "catalog-control";
+    const searchLabel = document.createElement("label");
+    searchLabel.className = "catalog-label";
+    searchLabel.htmlFor = "catalog-search";
+    searchLabel.textContent = "Search catalog";
+    const searchInput = document.createElement("input");
+    searchInput.id = "catalog-search";
+    searchInput.className = "catalog-input";
+    searchInput.type = "search";
+    searchInput.placeholder = "Search by title...";
+    searchInput.autocomplete = "off";
+    searchField.append(searchLabel, searchInput);
+
+    const categoryField = document.createElement("div");
+    categoryField.className = "catalog-control";
+    const categoryLabel = document.createElement("label");
+    categoryLabel.className = "catalog-label";
+    categoryLabel.htmlFor = "catalog-category";
+    categoryLabel.textContent = "Category";
+    const categorySelect = document.createElement("select");
+    categorySelect.id = "catalog-category";
+    categorySelect.className = "catalog-select";
+
+    const allOption = document.createElement("option");
+    allOption.value = "";
+    allOption.textContent = "All categories";
+    categorySelect.append(allOption);
+
+    for (const category of getCategories(items)) {
+      const option = document.createElement("option");
+      option.value = category;
+      option.textContent = formatCategoryLabel(category);
+      categorySelect.append(option);
+    }
+
+    categoryField.append(categoryLabel, categorySelect);
+    controls.append(searchField, categoryField);
+
+    const results = document.createElement("div");
+    results.className = "catalog-results";
+
+    const updateResults = () => {
+      const filtered = filterCatalog(items, searchInput.value, categorySelect.value);
+      if (filtered.length === 0) {
+        results.replaceChildren(emptyStateNode(searchInput.value, categorySelect.value));
+        return;
+      }
+
+      const list = document.createElement("ul");
+      list.className = "catalog-list";
+      for (const item of filtered) {
+        list.append(catalogItemNode(item));
+      }
+      results.replaceChildren(list);
+    };
+
+    searchInput.addEventListener("input", updateResults);
+    categorySelect.addEventListener("change", updateResults);
+    updateResults();
+
+    nodes.push(controls, results);
   } catch {
     nodes.push(paragraph("Could not load the catalog."));
   }
@@ -147,12 +334,14 @@ async function render(route) {
   app.focus();
 }
 
-document.querySelector('.skip-link[href="#app"]')?.addEventListener("click", (event) => {
-  const app = document.getElementById("app");
-  if (app) {
-    event.preventDefault();
-    app.focus();
-  }
-});
+if (typeof document !== "undefined" && typeof window !== "undefined") {
+  document.querySelector('.skip-link[href="#app"]')?.addEventListener("click", (event) => {
+    const app = document.getElementById("app");
+    if (app) {
+      event.preventDefault();
+      app.focus();
+    }
+  });
 
-startRouter(render);
+  startRouter(render);
+}
