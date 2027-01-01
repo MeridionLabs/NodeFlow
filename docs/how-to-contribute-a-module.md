@@ -48,6 +48,9 @@ Create a folder `src/labs/<slug>/` containing:
 - `view.js` (DOM/SVG interactive view respecting `styles/tokens.css` and `prefers-reduced-motion`)
 - `README.md` (plain-English explanation in your own words + formulas + credits)
 
+The `#/labs/:id` route loads these files dynamically. See
+[src/labs/README.md](../src/labs/README.md) for the `view.js` mounting and cleanup contract.
+
 ---
 
 ## 3. Adding a Case Study (`cases/<slug>.json`)
