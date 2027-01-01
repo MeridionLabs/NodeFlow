@@ -52,6 +52,8 @@ npm start
 
 See [docs/roadmap.md](docs/roadmap.md) for the full 13-week plan (`v0.1.0` Concept Labs & Core → `v0.2.0` Canvas & Failure Injection → `v1.0.0` Grader, Exports, TypeScript/React Flow & Docker) plus post-program `future-scope` ideas.
 
+New to terms like latency, quorum, or backpressure? Start with the [System Design Glossary](docs/glossary.md) — 15 beginner-friendly definitions, each with a real-world example.
+
 ---
 
 ## Contribution Ladder
