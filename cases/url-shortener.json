@@ -1,0 +1,78 @@
+{
+  "id": "url-shortener",
+  "title": "Design a URL Shortener",
+  "domain": "link management",
+  "difficulty": "Easy",
+  "scaleTargets": {
+    "newLinksPerDay": 1000000,
+    "redirectsPerDay": 100000000,
+    "peakTrafficMultiplier": 5,
+    "retentionDays": 365,
+    "estimatedBytesPerLink": 300,
+    "notes": "Assume a steady daily volume. This gives about 12 creates and 1,157 redirects per second on average, or 58 and 5,787 at peak. One year of link records uses about 110 GB before indexes and replicas."
+  },
+  "requirements": {
+    "functional": [
+      "Accept a destination URL and return a short link.",
+      "Redirect visitors from an existing short code to its destination.",
+      "Return a clear not-found response for an unknown or expired code."
+    ],
+    "nonFunctional": [
+      "Keep redirects available during a single application instance failure.",
+      "Target a 95th percentile redirect latency below 100 ms within the serving region.",
+      "Keep a code mapped to one destination throughout its active lifetime."
+    ],
+    "outOfScope": ["Custom aliases, click analytics, and account management."]
+  },
+  "apiSketch": [
+    {
+      "method": "POST",
+      "path": "/links",
+      "request": { "destination": "https://example.com/articles/42" },
+      "response": {
+        "status": 201,
+        "body": { "code": "aB7k2Q", "shortUrl": "https://short.example/aB7k2Q" }
+      },
+      "notes": "Create a new mapping and return the code once the write succeeds."
+    },
+    {
+      "method": "GET",
+      "path": "/{code}",
+      "response": { "status": 302, "location": "https://example.com/articles/42" },
+      "notes": "Look up the code and put the destination in the Location header. Return 404 when the mapping is unavailable or expired."
+    }
+  ],
+  "dataModel": {
+    "links": {
+      "primaryKey": "code",
+      "fields": [
+        { "name": "code", "type": "string", "notes": "Unique short code used for lookups." },
+        { "name": "destination", "type": "text", "notes": "Original destination URL." },
+        { "name": "createdAt", "type": "timestamp", "notes": "Time the mapping was created." },
+        {
+          "name": "expiresAt",
+          "type": "timestamp",
+          "notes": "Time after which the mapping no longer redirects."
+        }
+      ]
+    }
+  },
+  "checklist": [
+    "Estimate average and peak read and write rates from the daily targets.",
+    "Choose a code generation approach and explain how concurrent creates avoid duplicate codes.",
+    "Sketch the path from the client through the application to the mapping store.",
+    "Explain how a cache can serve popular codes and what happens on a cache miss.",
+    "Describe how expiration affects lookups and removal of old records.",
+    "Explain what happens when an application instance or the mapping store is unavailable."
+  ],
+  "sources": [
+    {
+      "title": "HTTP Semantics, 302 Found",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.4.3"
+    },
+    {
+      "title": "PostgreSQL documentation, primary keys and unique constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    }
+  ]
+}
