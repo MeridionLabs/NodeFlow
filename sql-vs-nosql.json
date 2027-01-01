@@ -1,0 +1,69 @@
+{
+  "id": "sql-vs-nosql",
+  "title": "SQL vs NoSQL",
+  "summary": "SQL (relational) databases organize data into structured tables with strict schemas, joins, and strong ACID transactions, while NoSQL databases (document, key-value, wide-column, graph) trade rigid schemas and cross-table joins for flexible data models and easier horizontal sharding. Choosing between them depends on your consistency guarantees, query patterns, and scaling needs.",
+  "options": {
+    "sql": {
+      "pros": [
+        "Provides strong ACID transactions across multiple rows and tables, reducing the risk of partial or inconsistent writes.",
+        "Enforces an explicit schema with constraints (primary keys, foreign keys, types), catching malformed data early.",
+        "Supports expressive joins and ad-hoc relational queries, keeping normalized data free from excessive duplication.",
+        "Mature ecosystem with standardized SQL tooling, indexing, and predictable query planners."
+      ],
+      "cons": [
+        "Horizontal sharding across multiple servers is complex because cross-shard joins and distributed transactions add latency and coordination overhead.",
+        "Frequent schema migrations on very large tables can require careful planning, locks, or online schema-change tools.",
+        "Vertical scaling (bigger CPU/RAM/disk) hits cost and hardware ceilings faster for write-heavy global workloads.",
+        "Common failure modes include lock contention, deadlocks under high concurrency, slow unindexed joins, and single-primary write bottlenecks."
+      ],
+      "whenToUse": [
+        "When financial, inventory, or booking data requires strict multi-record ACID guarantees.",
+        "When data is naturally relational and queried in many flexible ways using joins.",
+        "When strong schema validation and data integrity rules are essential.",
+        "When a single primary node with read replicas comfortably handles your write throughput."
+      ]
+    },
+    "nosql": {
+      "pros": [
+        "Flexible or schema-less models (e.g., JSON documents) let teams store nested, evolving records without heavy migrations.",
+        "Built with horizontal scaling and sharding in mind, distributing reads and writes across commodity nodes.",
+        "High read/write throughput for predictable access patterns when data is denormalized to match queries.",
+        "Diverse data models (document, key-value, wide-column, graph) fit specialized workloads cleanly."
+      ],
+      "cons": [
+        "Lacks universal cross-entity joins; duplicating data across collections/partitions risks stale or inconsistent copies.",
+        "Many distributed configurations favor eventual consistency or weaker multi-document transaction semantics unless explicitly tuned.",
+        "Unchecked schema flexibility can lead to inconsistent field types and harder debugging as applications grow.",
+        "Common failure modes include hot-shard/partition key skew, stale denormalized reads, and unbounded document growth."
+      ],
+      "whenToUse": [
+        "When schemas evolve rapidly or records vary widely in shape (catalogs, CMS content, user profiles).",
+        "When massive write volume or global distribution requires horizontal sharding from the start.",
+        "When access patterns are well-known upfront and can be served by single-key or single-document lookups.",
+        "When brief eventual consistency is acceptable in exchange for lower latency or higher availability."
+      ]
+    }
+  },
+  "sources": [
+    {
+      "title": "PostgreSQL Documentation: Transactions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+    },
+    {
+      "title": "PostgreSQL Documentation: Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    },
+    {
+      "title": "MongoDB Documentation: Data Modeling",
+      "url": "https://www.mongodb.com/docs/manual/data-modeling/"
+    },
+    {
+      "title": "MongoDB Documentation: Sharding",
+      "url": "https://www.mongodb.com/docs/manual/sharding/"
+    },
+    {
+      "title": "MongoDB Documentation: Transactions",
+      "url": "https://www.mongodb.com/docs/manual/core/transactions/"
+    }
+  ]
+}
