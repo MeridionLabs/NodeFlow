@@ -1,4 +1,5 @@
 import { startRouter } from "./router.js";
+import { createCanvas } from "./canvas/canvas.js";
 
 const APP_TITLE = "NodeFlow — Interactive System Design Simulator";
 
@@ -89,6 +90,15 @@ async function homeNodes() {
   return nodes;
 }
 
+let activeCanvas = null;
+
+function canvasNodes() {
+  const mount = document.createElement("section");
+  mount.setAttribute("aria-label", "Architecture canvas workspace");
+  activeCanvas = createCanvas(mount);
+  return [heading("Canvas"), mount];
+}
+
 function routeNodes(route) {
   switch (route.name) {
     case "lab":
@@ -97,7 +107,7 @@ function routeNodes(route) {
         paragraph(`Opened lab "${route.params.id}". The lab module will render in this view.`)
       ];
     case "canvas":
-      return [heading("Canvas"), paragraph("The architecture canvas will mount in this view.")];
+      return canvasNodes();
     case "case":
       return [
         heading("Case study"),
@@ -129,6 +139,8 @@ async function render(route) {
   }
 
   const generation = ++renderGeneration;
+  activeCanvas?.destroy();
+  activeCanvas = null;
   document.title = pageTitle(route);
   const nav = primaryNav(route);
 
