@@ -1,0 +1,8 @@
+{
+  "id": "cache-lru",
+  "title": "LRU Cache Eviction",
+  "category": "caching",
+  "difficulty": "Medium",
+  "estimatedMinutes": 10,
+  "summary": "Explore how reads and writes change recency and which key leaves a full cache."
+}
