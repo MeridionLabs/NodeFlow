@@ -1,5 +1,6 @@
 import { startRouter } from "./router.js";
 import { openLab } from "./ui/lab-host.js";
+import { openCase } from "./ui/case-view.js";
 
 const APP_TITLE = "NodeFlow — Interactive System Design Simulator";
 
@@ -281,11 +282,6 @@ function routeNodes(route) {
   switch (route.name) {
     case "canvas":
       return [heading("Canvas"), paragraph("The architecture canvas will mount in this view.")];
-    case "case":
-      return [
-        heading("Case study"),
-        paragraph(`Opened case "${route.params.id}". The case study will render in this view.`)
-      ];
     case "calc":
       return [heading("Calculators"), paragraph("Capacity calculators will mount in this view.")];
     default: {
@@ -304,7 +300,7 @@ function routeNodes(route) {
 }
 
 let renderGeneration = 0;
-let activeLab = null;
+let activeView = null;
 
 async function render(route) {
   const app = document.getElementById("app");
@@ -313,9 +309,9 @@ async function render(route) {
   }
 
   const generation = ++renderGeneration;
-  const previousLab = activeLab;
-  activeLab = null;
-  previousLab?.unmount();
+  const previousView = activeView;
+  activeView = null;
+  previousView?.unmount();
   if (generation !== renderGeneration) {
     return;
   }
@@ -328,7 +324,7 @@ async function render(route) {
     host.setAttribute("aria-label", "Concept Lab");
     app.replaceChildren(nav, host);
     app.focus();
-    activeLab = openLab(host, route.params.id, {
+    activeView = openLab(host, route.params.id, {
       onLoad(meta) {
         if (
           generation === renderGeneration &&
@@ -336,6 +332,22 @@ async function render(route) {
           meta.title.trim()
         ) {
           document.title = `${meta.title.trim()} · Lab · NodeFlow`;
+        }
+      }
+    });
+    return;
+  }
+
+  if (route.name === "case") {
+    const host = document.createElement("section");
+    host.className = "case-view";
+    host.setAttribute("aria-label", "Case study");
+    app.replaceChildren(nav, host);
+    app.focus();
+    activeView = openCase(host, route.params.id, {
+      onLoad(data) {
+        if (generation === renderGeneration) {
+          document.title = `${data.title.trim()} · Case · NodeFlow`;
         }
       }
     });

@@ -264,3 +264,151 @@ a {
 .lab-host-fallback p:last-child {
   margin-bottom: 0;
 }
+
+.case-view {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color-scheme: light dark;
+}
+
+.case-view-header h2 {
+  margin-bottom: var(--space-2);
+}
+
+.case-view-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  color: var(--color-muted);
+}
+
+.case-view-section {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.case-view-section h3 {
+  margin-top: 0;
+}
+
+.case-view-targets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: var(--space-2);
+}
+
+.case-view-targets > div,
+.case-view-card,
+.case-view-fallback {
+  min-width: 0;
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.case-view-targets dt,
+.case-view-label {
+  font-weight: 600;
+}
+
+.case-view-targets dd {
+  margin: var(--space-1) 0 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.case-view-card + .case-view-card {
+  margin-top: var(--space-3);
+}
+
+.case-view-card h4,
+.case-view-fallback h2 {
+  margin-top: 0;
+}
+
+.case-view-label {
+  margin-bottom: var(--space-1);
+}
+
+.case-view-code {
+  max-width: 100%;
+  margin-top: 0;
+  padding: var(--space-2);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.case-view-fields dt {
+  font-weight: 600;
+}
+
+.case-view-fields dd {
+  margin: 0 0 var(--space-2);
+  color: var(--color-muted);
+}
+
+.case-view-progress {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.case-view-checklist {
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.case-view-checklist legend {
+  padding: 0 var(--space-2);
+  font-weight: 600;
+}
+
+.case-view-checklist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2);
+  cursor: pointer;
+}
+
+.case-view-checklist-item + .case-view-checklist-item {
+  border-top: 1px solid var(--color-border);
+}
+
+.case-view-checklist-item input {
+  flex: 0 0 auto;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0.25rem 0 0;
+  accent-color: var(--color-accent);
+}
+
+.case-view-checklist-item span {
+  min-width: 0;
+}
+
+.case-view-empty {
+  color: var(--color-muted);
+}
+
+.case-view-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
