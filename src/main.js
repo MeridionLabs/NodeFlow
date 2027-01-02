@@ -1,4 +1,5 @@
 import { startRouter } from "./router.js";
+import { openLab } from "./ui/lab-host.js";
 
 const APP_TITLE = "NodeFlow — Interactive System Design Simulator";
 
@@ -91,11 +92,6 @@ async function homeNodes() {
 
 function routeNodes(route) {
   switch (route.name) {
-    case "lab":
-      return [
-        heading("Lab"),
-        paragraph(`Opened lab "${route.params.id}". The lab module will render in this view.`)
-      ];
     case "canvas":
       return [heading("Canvas"), paragraph("The architecture canvas will mount in this view.")];
     case "case":
@@ -121,6 +117,7 @@ function routeNodes(route) {
 }
 
 let renderGeneration = 0;
+let activeLab = null;
 
 async function render(route) {
   const app = document.getElementById("app");
@@ -129,8 +126,34 @@ async function render(route) {
   }
 
   const generation = ++renderGeneration;
+  const previousLab = activeLab;
+  activeLab = null;
+  previousLab?.unmount();
+  if (generation !== renderGeneration) {
+    return;
+  }
   document.title = pageTitle(route);
   const nav = primaryNav(route);
+
+  if (route.name === "lab") {
+    const host = document.createElement("section");
+    host.className = "lab-host";
+    host.setAttribute("aria-label", "Concept Lab");
+    app.replaceChildren(nav, host);
+    app.focus();
+    activeLab = openLab(host, route.params.id, {
+      onLoad(meta) {
+        if (
+          generation === renderGeneration &&
+          typeof meta.title === "string" &&
+          meta.title.trim()
+        ) {
+          document.title = `${meta.title.trim()} · Lab · NodeFlow`;
+        }
+      }
+    });
+    return;
+  }
 
   if (route.name !== "home") {
     app.replaceChildren(nav, ...routeNodes(route));
