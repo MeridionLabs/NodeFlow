@@ -1,0 +1,86 @@
+name: Auto Label Pull Requests
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  label:
+    name: Label pull request
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Apply labels based on changed files
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pull_number = context.payload.pull_request.number;
+
+            // Fetch every changed file, including PRs with more than 100 files.
+            const files = await github.paginate(
+              github.rest.pulls.listFiles,
+              {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number,
+                per_page: 100
+              }
+            );
+
+            const rules = [
+              {
+                label: "area:engine",
+                matches: path => path.startsWith("src/sim/")
+              },
+              {
+                label: "area:ui",
+                matches: path =>
+                  path.startsWith("src/canvas/") ||
+                  path.startsWith("src/ui/") ||
+                  path.startsWith("src/labs/") ||
+                  path.startsWith("styles/")
+              },
+              {
+                label: "area:content",
+                matches: path =>
+                  path.startsWith("cases/") ||
+                  path.startsWith("data/")
+              },
+              {
+                label: "area:docs",
+                matches: path => path.startsWith("docs/")
+              },
+              {
+                label: "area:ci",
+                matches: path =>
+                  path.startsWith(".github/") ||
+                  path.startsWith("scripts/")
+              },
+              {
+                label: "test",
+                matches: path => path.startsWith("tests/")
+              }
+            ];
+
+            const changedPaths = files.map(file => file.filename);
+
+            const labels = rules
+              .filter(rule => changedPaths.some(rule.matches))
+              .map(rule => rule.label);
+
+            if (labels.length === 0) {
+              core.info("No matching paths found. No labels applied.");
+              return;
+            }
+
+            await github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: pull_number,
+              labels
+            });
+
+            core.info(`Applied labels: ${labels.join(", ")}`);
