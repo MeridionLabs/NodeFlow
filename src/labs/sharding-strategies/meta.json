@@ -1,0 +1,8 @@
+{
+  "id": "sharding-strategies",
+  "title": "Sharding Strategies",
+  "category": "data-distribution",
+  "difficulty": "hard",
+  "estimatedMinutes": 15,
+  "summary": "Compare hash and range sharding, identify hot shards, and explore splitting."
+}

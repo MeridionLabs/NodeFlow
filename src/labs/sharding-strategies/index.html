@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sharding strategies · NodeFlow</title>
+    <link rel="stylesheet" href="../../../styles/tokens.css" />
+    <link rel="stylesheet" href="../../../styles/base.css" />
+    <style>
+      .lab-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+        align-items: center;
+      }
+      button,
+      select {
+        font: inherit;
+      }
+      .load-track {
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius);
+        overflow: hidden;
+        height: 1.2em;
+      }
+      .load-bar {
+        background: var(--color-accent);
+        height: 100%;
+      }
+      .load-bar.hot {
+        background: #c45124;
+      }
+      .shard-row {
+        margin: var(--space-3) 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <p><a href="../../../index.html">Back to catalog</a></p>
+      <div id="lab"></div>
+    </main>
+    <script type="module">
+      import { mountLab } from "./view.js";
+      mountLab(document.getElementById("lab"));
+    </script>
+  </body>
+</html>
