@@ -1,0 +1,63 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "NodeFlow case study",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "domain",
+    "difficulty",
+    "scaleTargets",
+    "requirements",
+    "apiSketch",
+    "dataModel",
+    "checklist"
+  ],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "title": { "$ref": "#/definitions/text" },
+    "domain": { "$ref": "#/definitions/text" },
+    "difficulty": { "$ref": "#/definitions/text" },
+    "scaleTargets": { "type": "object", "minProperties": 1 },
+    "requirements": {
+      "type": "object",
+      "required": ["functional", "nonFunctional"],
+      "properties": {
+        "functional": { "$ref": "#/definitions/textList" },
+        "nonFunctional": { "$ref": "#/definitions/textList" },
+        "outOfScope": { "type": "array", "items": { "$ref": "#/definitions/text" } }
+      }
+    },
+    "apiSketch": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["method", "path"],
+        "properties": {
+          "method": { "$ref": "#/definitions/text" },
+          "path": { "$ref": "#/definitions/text" }
+        }
+      }
+    },
+    "dataModel": { "type": "object", "minProperties": 1 },
+    "checklist": { "$ref": "#/definitions/textList" },
+    "graderRules": { "type": "array", "items": { "type": "object" } },
+    "starterTopology": {
+      "type": "object",
+      "required": ["nodes", "edges"],
+      "properties": {
+        "nodes": { "type": "array", "items": { "type": "object" } },
+        "edges": { "type": "array", "items": { "type": "object" } }
+      }
+    }
+  },
+  "definitions": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "textList": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/text" }
+    }
+  }
+}
