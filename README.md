@@ -27,6 +27,8 @@ npm run check
 npm start
 ```
 
+Running into setup, CORS, or OS-specific issues? See [docs/local-dev-troubleshooting.md](docs/local-dev-troubleshooting.md).
+
 ---
 
 ## Folder Map
@@ -44,13 +46,15 @@ npm start
 | `calculators/`          | Back-of-envelope QPS, storage, bandwidth, and cache sizing calculators       |
 | `data/`                 | Catalog index and component trade-off data                                   |
 | `tests/`                | Unit and smoke tests (`node --test`)                                         |
-| `docs/`                 | Architecture notes, roadmap, and module contribution guides                  |
+| `docs/`                 | Architecture notes, roadmap, troubleshooting, and module contribution guides |
 
 ---
 
 ## Roadmap
 
 See [docs/roadmap.md](docs/roadmap.md) for the full 13-week plan (`v0.1.0` Concept Labs & Core → `v0.2.0` Canvas & Failure Injection → `v1.0.0` Grader, Exports, TypeScript/React Flow & Docker) plus post-program `future-scope` ideas.
+
+New to terms like latency, quorum, or backpressure? Start with the [System Design Glossary](docs/glossary.md) — 15 beginner-friendly definitions, each with a real-world example.
 
 ---
 

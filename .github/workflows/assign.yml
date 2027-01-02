@@ -1,0 +1,203 @@
+name: Self Assign Issues
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  issues: write
+  pull-requests: read
+
+jobs:
+  handle-assign:
+    if: ${{ !github.event.issue.pull_request && (startsWith(github.event.comment.body, '/assign') || startsWith(github.event.comment.body, '/unassign') || startsWith(github.event.comment.body, '/claim') || startsWith(github.event.comment.body, '/unclaim')) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Process /assign or /unassign
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const MAX_ACTIVE = 5;
+            const { owner, repo } = context.repo;
+            const issueNumber = context.issue.number;
+            const sender = context.payload.sender?.login;
+            const senderType = context.payload.sender?.type;
+            const rawBody = (context.payload.comment.body || "").trim();
+            const issue = context.payload.issue;
+
+            if (!sender || senderType === "Bot") {
+              return;
+            }
+
+            const cmdMatch = rawBody.match(/^\/(assign|unassign|claim|unclaim)(?:\s|$)/i);
+            if (!cmdMatch) {
+              return;
+            }
+            const command = cmdMatch[1].toLowerCase();
+
+            if (issue.state !== "open") {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: issueNumber,
+                body: `@${sender}, this issue is closed and cannot be assigned or modified.`
+              });
+              return;
+            }
+
+            const labels = issue.labels.map((l) => l.name);
+            const currentAssignees = (issue.assignees || []).map((a) => a.login);
+
+            if (command === "assign" || command === "claim") {
+              if (currentAssignees.includes(sender)) {
+                await github.rest.issues.createComment({
+                  owner,
+                  repo,
+                  issue_number: issueNumber,
+                  body: `@${sender}, you are already assigned to this issue.`
+                });
+                return;
+              }
+
+              if (currentAssignees.length > 0) {
+                const owners = currentAssignees.map((login) => `@${login}`).join(", ");
+                await github.rest.issues.createComment({
+                  owner,
+                  repo,
+                  issue_number: issueNumber,
+                  body: `@${sender}, this issue is already assigned to ${owners}. Please pick another open issue labeled \`ready\`.`
+                });
+                return;
+              }
+
+              if (!labels.includes("ready")) {
+                await github.rest.issues.createComment({
+                  owner,
+                  repo,
+                  issue_number: issueNumber,
+                  body: `@${sender}, this issue is not currently labeled \`ready\` for self-assignment.`
+                });
+                return;
+              }
+
+              const assignedItems = await github.paginate(github.rest.issues.listForRepo, {
+                owner,
+                repo,
+                state: "open",
+                assignee: sender,
+                per_page: 100
+              });
+              const openAssignedIssues = assignedItems.filter((item) => !item.pull_request);
+              const assignedIssueNums = new Set(openAssignedIssues.map((item) => item.number));
+
+              const openPrs = await github.paginate(github.rest.pulls.list, {
+                owner,
+                repo,
+                state: "open",
+                per_page: 100
+              });
+              const authorOpenPrs = openPrs.filter((pr) => pr.user?.login === sender);
+
+              const extraOpenPrs = authorOpenPrs.filter((pr) => {
+                const refs = [...(pr.body || "").matchAll(/#(\d+)/g)].map((m) => Number(m[1]));
+                return !refs.some((num) => assignedIssueNums.has(num));
+              });
+
+              const activeCount = openAssignedIssues.length + extraOpenPrs.length;
+
+              if (activeCount >= MAX_ACTIVE) {
+                const activeList = [
+                  ...openAssignedIssues.map((i) => `#${i.number}`),
+                  ...extraOpenPrs.map((pr) => `PR #${pr.number}`)
+                ].join(", ");
+
+                await github.rest.issues.createComment({
+                  owner,
+                  repo,
+                  issue_number: issueNumber,
+                  body: `@${sender}, you currently have **${activeCount}/${MAX_ACTIVE}** active issues/PRs (${activeList}). You can work on at most **${MAX_ACTIVE}** at the same time — once one is resolved and merged (or you \`/unassign\`), you can \`/assign\` another issue!`
+                });
+                return;
+              }
+
+              await github.rest.issues.addAssignees({
+                owner,
+                repo,
+                issue_number: issueNumber,
+                assignees: [sender]
+              });
+
+              await github.rest.issues
+                .removeLabel({
+                  owner,
+                  repo,
+                  issue_number: issueNumber,
+                  name: "ready"
+                })
+                .catch(() => {});
+
+              await github.rest.issues.addLabels({
+                owner,
+                repo,
+                issue_number: issueNumber,
+                labels: ["claimed"]
+              });
+
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: issueNumber,
+                body: `Assigned to @${sender} (**${activeCount + 1}/${MAX_ACTIVE}** active issues/PRs).\n\n- Link your PR with \`Closes #${issueNumber}\` and run \`npm run check\` before pushing.\n- Comment \`/unassign\` if you need to step back.`
+              });
+            } else if (command === "unassign" || command === "unclaim") {
+              if (!currentAssignees.includes(sender)) {
+                await github.rest.issues.createComment({
+                  owner,
+                  repo,
+                  issue_number: issueNumber,
+                  body: `@${sender}, you are not currently assigned to this issue.`
+                });
+                return;
+              }
+
+              await github.rest.issues.removeAssignees({
+                owner,
+                repo,
+                issue_number: issueNumber,
+                assignees: [sender]
+              });
+
+              await github.rest.issues
+                .removeLabel({
+                  owner,
+                  repo,
+                  issue_number: issueNumber,
+                  name: "claimed"
+                })
+                .catch(() => {});
+
+              await github.rest.issues
+                .removeLabel({
+                  owner,
+                  repo,
+                  issue_number: issueNumber,
+                  name: "stale"
+                })
+                .catch(() => {});
+
+              if (currentAssignees.length === 1) {
+                await github.rest.issues.addLabels({
+                  owner,
+                  repo,
+                  issue_number: issueNumber,
+                  labels: ["ready"]
+                });
+              }
+
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: issueNumber,
+                body: `@${sender} has been unassigned. This issue is \`ready\` for \`/assign\` again.`
+              });
+            }

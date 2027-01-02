@@ -1,0 +1,8 @@
+{
+  "id": "circuit-breaker",
+  "title": "Circuit Breaker & Retry Storm",
+  "category": "resilience",
+  "difficulty": "Medium",
+  "estimatedMinutes": 15,
+  "summary": "Break a service and compare how retries alone and a circuit breaker affect its load and recovery."
+}

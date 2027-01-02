@@ -1,0 +1,69 @@
+{
+  "id": "sync-vs-async",
+  "title": "Synchronous REST vs Asynchronous Message Queue",
+  "summary": "Synchronous REST/HTTP lets a caller wait for an immediate response over request-response semantics, while asynchronous message queues decouple producers from consumers so work is buffered and processed later. Choosing between them balances immediate feedback against spike resilience, failure isolation, and eventual consistency.",
+  "options": {
+    "synchronous_rest": {
+      "pros": [
+        "Returns immediate success or error responses, making user-facing flows like login or balance checks straightforward to build.",
+        "Simple debugging and request tracing because the entire call chain executes in one request lifecycle.",
+        "Strong read-your-writes consistency since the caller only proceeds after the callee finishes processing.",
+        "No extra broker infrastructure to deploy, monitor, or back up for simple service-to-service communication."
+      ],
+      "cons": [
+        "Tight latency coupling: a slow downstream service stalls upstream callers and consumes threads or connections across the chain.",
+        "Poor spike buffering: sudden traffic bursts directly hit downstream capacity unless protected by rate limiting or autoscaling.",
+        "Cascading failures occur when one unavailable dependency causes timeouts and retry storms across callers.",
+        "Retry semantics require careful idempotency keys because a timed-out HTTP call may already have succeeded on the server."
+      ],
+      "whenToUse": [
+        "When the client needs an immediate result before taking the next step (e.g., checkout validation, search queries).",
+        "When workflows are short-lived and downstream services meet predictable latency SLOs.",
+        "When strong immediate consistency matters more than absorbing sudden write bursts.",
+        "When keeping operational complexity low outweighs the need for full service decoupling."
+      ]
+    },
+    "async_message_queue": {
+      "pros": [
+        "Absorbs traffic spikes by buffering messages in the queue so consumers process work at a sustainable pace (natural backpressure).",
+        "Decouples availability: producers can keep accepting requests even when a downstream consumer is temporarily slow or restarting.",
+        "Built-in retry policies and dead-letter queues (DLQs) isolate poison messages without blocking healthy traffic.",
+        "Enables fan-out and parallel scaling by adding independent worker instances to drain backlog."
+      ],
+      "cons": [
+        "Introduces eventual consistency, so callers do not see the final state immediately and must poll, subscribe, or show pending status.",
+        "Adds operational overhead: brokers require monitoring for queue lag, retention limits, partition skew, and DLQ alerts.",
+        "At-least-once delivery is common, so consumers must be idempotent to safely handle duplicate messages.",
+        "Harder end-to-end debugging because requests cross async boundaries and need correlation IDs or distributed tracing."
+      ],
+      "whenToUse": [
+        "When tasks are slow or non-blocking (e.g., emails, PDF/video processing, webhooks, analytics ingestion).",
+        "When protecting downstream databases or third-party APIs from sudden bursts through load leveling.",
+        "When partial failures should be retried independently without failing the user request.",
+        "When multiple downstream systems need to react to the same event reliably."
+      ]
+    }
+  },
+  "sources": [
+    {
+      "title": "Microsoft Learn: Queue-Based Load Leveling Pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+    },
+    {
+      "title": "HTTP Semantics (RFC 9110)",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110"
+    },
+    {
+      "title": "RabbitMQ Documentation: Reliability Guide",
+      "url": "https://www.rabbitmq.com/docs/reliability"
+    },
+    {
+      "title": "RabbitMQ Documentation: Dead Letter Exchanges",
+      "url": "https://www.rabbitmq.com/docs/dlx"
+    },
+    {
+      "title": "Apache Kafka Documentation: Design & Delivery Semantics",
+      "url": "https://kafka.apache.org/documentation/#semantics"
+    }
+  ]
+}
