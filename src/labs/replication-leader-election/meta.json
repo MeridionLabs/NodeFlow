@@ -1,0 +1,8 @@
+{
+  "id": "replication-leader-election",
+  "title": "Database Replication & Leader Election",
+  "category": "replication",
+  "difficulty": "Hard",
+  "estimatedMinutes": 20,
+  "summary": "Write to a leader, read from lagging followers, then stop the leader and see which writes survive the election."
+}
