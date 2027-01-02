@@ -1,0 +1,8 @@
+{
+  "id": "load-balancer",
+  "title": "Load Balancer Algorithms",
+  "category": "distributed-systems",
+  "difficulty": "beginner",
+  "estimatedMinutes": 15,
+  "summary": "Explore Round Robin, Least Connections, and Weighted Round Robin algorithms through an interactive load-balancing simulation."
+}
