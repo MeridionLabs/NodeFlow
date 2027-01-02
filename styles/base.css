@@ -111,3 +111,61 @@ a {
 .lab-host-fallback p:last-child {
   margin-bottom: 0;
 }
+
+.tradeoff-card {
+  padding: var(--space-4);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+
+.tradeoff-card__title {
+  margin-top: 0;
+}
+
+.tradeoff-card__options {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+
+.tradeoff-card__option {
+  padding: var(--space-3);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.tradeoff-card__option h3,
+.tradeoff-card__sources h3 {
+  margin-top: 0;
+}
+
+.tradeoff-card__list h4 {
+  margin: var(--space-2) 0 var(--space-1);
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.tradeoff-card__list ul,
+.tradeoff-card__sources ul {
+  margin: 0;
+  padding-left: var(--space-3);
+}
+
+.tradeoff-card__sources a {
+  color: var(--color-accent);
+}
+
+.tradeoff-card a:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tradeoff-card * {
+    transition: none;
+  }
+}
