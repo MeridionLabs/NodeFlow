@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Consistent hashing · NodeFlow</title>
+    <link rel="stylesheet" href="../../../styles/tokens.css" />
+    <link rel="stylesheet" href="../../../styles/base.css" />
+    <style>
+      .lab-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+        align-items: center;
+      }
+      .lab-controls input {
+        width: 5em;
+      }
+      #lab svg {
+        display: block;
+        width: min(100%, 420px);
+        color: var(--color-text);
+      }
+      button,
+      input {
+        font: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <p><a href="../../../index.html">Back to catalog</a></p>
+      <div id="lab"></div>
+    </main>
+    <script type="module">
+      import { mountLab } from "./view.js";
+      mountLab(document.getElementById("lab"));
+    </script>
+  </body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "id": "consistent-hashing",
+  "title": "Consistent Hashing Ring",
+  "category": "data-distribution",
+  "difficulty": "hard",
+  "estimatedMinutes": 15,
+  "summary": "Explore cache membership changes and the effect of virtual nodes on key redistribution."
+}

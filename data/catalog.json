@@ -4,5 +4,11 @@
     "title": "Token Bucket Rate Limiter",
     "category": "rate-limiting",
     "status": "coming soon"
+  },
+  {
+    "id": "consistent-hashing",
+    "title": "Consistent Hashing Ring",
+    "category": "data-distribution",
+    "status": "available"
   }
 ]

@@ -20,7 +20,14 @@ async function init() {
     for (const item of items) {
       const li = document.createElement("li");
       li.className = "catalog-item";
-      li.textContent = `${item.title} (${item.status})`;
+      if (item.status === "available") {
+        const link = document.createElement("a");
+        link.href = `./src/labs/${encodeURIComponent(item.id)}/index.html`;
+        link.textContent = item.title;
+        li.appendChild(link);
+      } else {
+        li.textContent = `${item.title} (${item.status})`;
+      }
       list.appendChild(li);
     }
 
