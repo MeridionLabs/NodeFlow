@@ -27,6 +27,8 @@ npm run check
 npm start
 ```
 
+Running into setup, CORS, or OS-specific issues? See [docs/local-dev-troubleshooting.md](docs/local-dev-troubleshooting.md).
+
 ---
 
 ## Folder Map
@@ -44,7 +46,7 @@ npm start
 | `calculators/`          | Back-of-envelope QPS, storage, bandwidth, and cache sizing calculators       |
 | `data/`                 | Catalog index and component trade-off data                                   |
 | `tests/`                | Unit and smoke tests (`node --test`)                                         |
-| `docs/`                 | Architecture notes, roadmap, and module contribution guides                  |
+| `docs/`                 | Architecture notes, roadmap, troubleshooting, and module contribution guides |
 
 ---
 
