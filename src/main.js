@@ -1,5 +1,6 @@
 import { startRouter } from "./router.js";
 import { openLab } from "./ui/lab-host.js";
+import { createEmptyState } from "./ui/empty-state.js";
 
 const APP_TITLE = "NodeFlow — Interactive System Design Simulator";
 
@@ -271,7 +272,12 @@ async function homeNodes() {
 
     nodes.push(controls, results);
   } catch {
-    nodes.push(paragraph("Could not load the catalog."));
+    nodes.push(
+      createEmptyState({
+        title: "Catalog unavailable",
+        description: "Could not load the catalog. Please try again later."
+      })
+    );
   }
 
   return nodes;

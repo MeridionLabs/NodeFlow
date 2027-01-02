@@ -264,3 +264,46 @@ a {
 .lab-host-fallback p:last-child {
   margin-bottom: 0;
 }
+
+.empty-state {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.empty-state__title {
+  margin: 0;
+  color: var(--color-text);
+}
+
+.empty-state__description {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.empty-state__action {
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius);
+  background: var(--color-accent);
+  color: var(--color-bg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.empty-state__action:hover {
+  opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .empty-state,
+  .empty-state__action {
+    transition: none;
+    animation: none;
+  }
+}
