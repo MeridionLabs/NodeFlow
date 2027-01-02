@@ -61,6 +61,13 @@ Case studies use the JSON format taught in **OpenTrail**'s `design-case` track (
 
 ## 4. Before Opening Your PR
 
+Run `npm run validate` to check your data against the Draft-07 schemas.
+
+- [Case study](../schemas/case-study.schema.json) applies to each file in `cases/*.json`. Use [the URL shortener](../cases/url-shortener.json) as an example. If included, `graderRules` is an array of rule objects and `starterTopology` contains `nodes` and `edges` arrays.
+- [Catalog](../schemas/catalog.schema.json) applies to the entire [catalog array](../data/catalog.json). Give each entry a lowercase kebab-case `id` and nonblank `title`, `category`, and `status` strings.
+
+Run the full checks before submitting your PR.
+
 ```bash
 npm run check
 ```

@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "NodeFlow catalog",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["id", "title", "category", "status"],
+    "properties": {
+      "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+      "title": { "$ref": "#/definitions/text" },
+      "category": { "$ref": "#/definitions/text" },
+      "status": { "$ref": "#/definitions/text" }
+    }
+  },
+  "definitions": {
+    "text": { "type": "string", "pattern": "\\S" }
+  }
+}

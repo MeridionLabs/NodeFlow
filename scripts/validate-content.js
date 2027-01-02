@@ -1,7 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import process from "node:process";
+import Ajv from "ajv";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
@@ -16,15 +18,30 @@ function readJson(file) {
 
   if (!fs.existsSync(fullPath)) {
     report(file, "File does not exist.");
-    return null;
+    return undefined;
   }
 
   try {
     return JSON.parse(fs.readFileSync(fullPath, "utf8"));
   } catch (error) {
     report(file, `Invalid JSON: ${error.message}`);
-    return null;
+    return undefined;
   }
+}
+
+const require = createRequire(import.meta.url);
+const ajv = new Ajv({ allErrors: true, jsonPointers: true });
+const validateCatalog = ajv.compile(require("../schemas/catalog.schema.json"));
+const validateCase = ajv.compile(require("../schemas/case-study.schema.json"));
+
+function matchesSchema(validate, data, file) {
+  if (data === undefined) return false;
+  if (validate(data)) return true;
+
+  for (const error of validate.errors) {
+    report(file, `${error.dataPath || "/"} ${error.message}`);
+  }
+  return false;
 }
 
 function requireFields(data, fields, file) {
@@ -106,42 +123,19 @@ function getJsonFiles(directory, filter = () => true) {
 const catalogFile = "data/catalog.json";
 const catalog = readJson(catalogFile);
 
-if (catalog !== null) {
-  if (!Array.isArray(catalog)) {
-    report(catalogFile, "Expected an array of catalog entries.");
-  } else {
-    catalog.forEach((entry, index) => {
-      const entryFile = `${catalogFile}[${index}]`;
-
-      if (requireFields(entry, ["id", "title", "category", "status"], entryFile)) {
-        validateId(entry.id, entryFile);
-        validateLinks(entry, entryFile);
-      }
-    });
-  }
+if (matchesSchema(validateCatalog, catalog, catalogFile)) {
+  catalog.forEach((entry, index) => {
+    const entryFile = `${catalogFile}[${index}]`;
+    validateId(entry.id, entryFile);
+    validateLinks(entry, entryFile);
+  });
 }
 
 // 2. Validate case study JSON files.
 for (const file of getJsonFiles("cases")) {
   const data = readJson(file);
 
-  if (
-    requireFields(
-      data,
-      [
-        "id",
-        "title",
-        "domain",
-        "difficulty",
-        "scaleTargets",
-        "requirements",
-        "apiSketch",
-        "dataModel",
-        "checklist"
-      ],
-      file
-    )
-  ) {
+  if (matchesSchema(validateCase, data, file)) {
     const filename = path.basename(file, ".json");
     validateId(data.id, file, filename);
     validateLinks(data, file);
