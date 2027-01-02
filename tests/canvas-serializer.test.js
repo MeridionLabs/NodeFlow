@@ -153,6 +153,118 @@ test("enforces payload size and graph-count limits in both directions", () => {
   assert.throws(() => serializeTopology(tooMany), /limit|at most/i);
 });
 
+test("uses indexed node entries rather than a custom iterator that bypasses the count limit", () => {
+  const nodes = [{ id: "a" }];
+  nodes[Symbol.iterator] = function* () {
+    for (let i = 0; i < 1001; i++) yield { id: String(i) };
+  };
+  const expected = { schemaVersion: 1, nodes: [{ id: "a" }], edges: [] };
+  const input = { nodes, edges: [] };
+  assert.deepEqual(JSON.parse(serializeTopology(input)), expected);
+  assert.deepEqual(decodeTopologyFromHash(encodeTopologyToHash(input)), expected);
+  assert.deepEqual(deserializeTopology({ ...input, schemaVersion: 1 }), expected);
+});
+
+test("uses indexed edge entries rather than a custom iterator that bypasses the count limit", () => {
+  const nodes = [{ id: "a" }];
+  const edges = [{ source: "a", target: "a" }];
+  edges[Symbol.iterator] = function* () {
+    for (let i = 0; i < 1001; i++) yield { source: "a", target: "a" };
+  };
+  const expected = { schemaVersion: 1, nodes, edges: [{ source: "a", target: "a" }] };
+  const input = { nodes, edges };
+  assert.deepEqual(JSON.parse(serializeTopology(input)), expected);
+  assert.deepEqual(decodeTopologyFromHash(encodeTopologyToHash(input)), expected);
+  assert.deepEqual(deserializeTopology({ ...input, schemaVersion: 1 }), expected);
+});
+
+test("reads the topology arrays once, including when their getters return changing values", () => {
+  let nodeReads = 0;
+  let edgeReads = 0;
+  const input = {
+    schemaVersion: 1,
+    get nodes() {
+      return ++nodeReads === 1
+        ? [{ id: "a" }]
+        : Array.from({ length: 1001 }, (_, i) => ({ id: String(i) }));
+    },
+    get edges() {
+      return ++edgeReads === 1 ? [] : Array(1001).fill({ source: "a", target: "a" });
+    }
+  };
+  const expected = { schemaVersion: 1, nodes: [{ id: "a" }], edges: [] };
+  assert.deepEqual(JSON.parse(serializeTopology(input)), expected);
+  assert.equal(nodeReads, 1);
+  assert.equal(edgeReads, 1);
+});
+
+test("snapshots graph lengths before reading entries that can append to the arrays", () => {
+  const edges = [];
+  const nodes = [
+    {
+      get id() {
+        nodes.push(...Array.from({ length: 1000 }, (_, i) => ({ id: String(i) })));
+        edges.push(...Array(1001).fill({ source: "a", target: "a" }));
+        return "a";
+      }
+    }
+  ];
+  const expected = { schemaVersion: 1, nodes: [{ id: "a" }], edges: [] };
+  assert.deepEqual(JSON.parse(serializeTopology({ nodes, edges })), expected);
+});
+
+test("canonicalizes nested arrays by their JSON positions, not custom iterators", () => {
+  const values = [1, 2];
+  values[Symbol.iterator] = function* () {
+    yield 3;
+  };
+  const input = { nodes: [{ id: "a", values }], edges: [] };
+  assert.deepEqual(JSON.parse(serializeTopology(input)), {
+    schemaVersion: 1,
+    nodes: [{ id: "a", values: [1, 2] }],
+    edges: []
+  });
+});
+
+test("rejects array lengths that require coercion before checking the count or size", () => {
+  let reads = 0;
+  const nodes = new Proxy([], {
+    get(_array, key) {
+      if (key === "length") return { valueOf: () => (++reads === 1 ? 0 : 1001) };
+      return { id: String(key) };
+    }
+  });
+  assert.throws(() => serializeTopology({ nodes, edges: [] }), /length/i);
+
+  const values = new Proxy([], {
+    get(array, key) {
+      return key === "length" ? "0" : array[key];
+    }
+  });
+  assert.throws(() => serializeTopology({ nodes: [{ id: "a", values }], edges: [] }), /length/i);
+});
+
+test("round-trips 1000 nodes and edges and rejects a 1001st entry in either array", () => {
+  const nodes = Array.from({ length: 1000 }, (_, i) => ({ id: String(i) }));
+  const edges = Array.from({ length: 1000 }, (_, i) => ({
+    source: String(i),
+    target: String((i + 1) % 1000)
+  }));
+  const input = { schemaVersion: 1, nodes, edges };
+  const decoded = decodeTopologyFromHash(encodeTopologyToHash(input));
+  assert.equal(decoded.nodes.length, 1000);
+  assert.equal(decoded.edges.length, 1000);
+  assert.deepEqual(decoded, deserializeTopology(serializeTopology(input)));
+  for (const invalid of [
+    { ...input, nodes: [...nodes, { id: "1000" }] },
+    { ...input, edges: [...edges, edges[0]] }
+  ]) {
+    assert.throws(() => serializeTopology(invalid), /at most 1000/i);
+    assert.throws(() => deserializeTopology(invalid), /at most 1000/i);
+    assert.throws(() => encodeTopologyToHash(invalid), /at most 1000/i);
+  }
+});
+
 test("rejects circular and excessively nested data with a descriptive error", () => {
   const node = { id: "a" };
   node.self = node;

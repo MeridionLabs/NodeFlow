@@ -23,6 +23,14 @@ function compare(a, b) {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+function arrayLength(array, path) {
+  const length = array.length;
+  if (!Number.isSafeInteger(length) || length < 0) {
+    fail(`${path} has an invalid array length`);
+  }
+  return length;
+}
+
 // Count a lower bound on serialized bytes while traversing. This bounds
 // expansion of shared object references before cloning or stringifying them.
 // The exact UTF-8 byte check below also accounts for escaping and Unicode.
@@ -48,8 +56,13 @@ function canonicalize(value, path, budget, depth = 0) {
     return value;
   }
   if (Array.isArray(value)) {
-    consume(budget, 2 + Math.max(0, value.length - 1));
-    return Array.from(value, (entry, i) => canonicalize(entry, `${path}[${i}]`, budget, depth + 1));
+    const length = arrayLength(value, path);
+    consume(budget, 2 + Math.max(0, length - 1));
+    // JSON arrays are indexed collections; custom iterators can yield unrelated
+    // values or more entries than the bounded length.
+    return Array.from({ length }, (_, i) =>
+      canonicalize(value[i], `${path}[${i}]`, budget, depth + 1)
+    );
   }
   if (!isRecord(value)) fail(`${path} must contain only JSON values`);
 
@@ -74,15 +87,21 @@ function normalize(topology, requireVersion) {
   ) {
     fail("unsupported or missing schemaVersion (expected 1)");
   }
-  if (!Array.isArray(topology.nodes)) fail("nodes must be an array");
-  if (!Array.isArray(topology.edges)) fail("edges must be an array");
-  if (topology.nodes.length > MAX_ENTRIES || topology.edges.length > MAX_ENTRIES) {
+  // Capture the arrays and their lengths once, before reading individual entries.
+  const inputNodes = topology.nodes;
+  const inputEdges = topology.edges;
+  if (!Array.isArray(inputNodes)) fail("nodes must be an array");
+  if (!Array.isArray(inputEdges)) fail("edges must be an array");
+  const nodeCount = arrayLength(inputNodes, "nodes");
+  const edgeCount = arrayLength(inputEdges, "edges");
+  if (nodeCount > MAX_ENTRIES || edgeCount > MAX_ENTRIES) {
     fail(`nodes and edges must each have at most ${MAX_ENTRIES} entries`);
   }
 
   const budget = { remaining: MAX_JSON_BYTES };
   const ids = new Set();
-  const nodes = Array.from(topology.nodes, (node, i) => {
+  const nodes = Array.from({ length: nodeCount }, (_, i) => {
+    const node = inputNodes[i];
     if (!isRecord(node)) fail(`nodes[${i}] must be an object`);
     const copy = canonicalize(node, `nodes[${i}]`, budget, 1);
     if (!Object.hasOwn(copy, "id") || typeof copy.id !== "string" || !copy.id.trim()) {
@@ -93,7 +112,8 @@ function normalize(topology, requireVersion) {
     return copy;
   });
 
-  const edges = Array.from(topology.edges, (edge, i) => {
+  const edges = Array.from({ length: edgeCount }, (_, i) => {
+    const edge = inputEdges[i];
     if (!isRecord(edge)) fail(`edges[${i}] must be an object`);
     const copy = canonicalize(edge, `edges[${i}]`, budget, 1);
     for (const endpoint of ["source", "target"]) {
@@ -119,7 +139,9 @@ function normalize(topology, requireVersion) {
   );
 
   const extra = Object.fromEntries(
-    Object.entries(topology).filter(([key]) => !["schemaVersion", "nodes", "edges"].includes(key))
+    Object.keys(topology)
+      .filter((key) => !["schemaVersion", "nodes", "edges"].includes(key))
+      .map((key) => [key, topology[key]])
   );
   return {
     schemaVersion: SCHEMA_VERSION,
