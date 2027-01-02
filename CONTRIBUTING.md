@@ -59,7 +59,7 @@ Then open the local URL printed in your terminal (or use any static server such 
 
 ---
 
-## 6. Pick an Issue (`/claim` and the 5-Day Rule)
+## 6. Pick an Issue (`/assign` and Max-5 Limit)
 
 Browse open issues labeled **`ready`**:
 
@@ -69,11 +69,11 @@ Browse open issues labeled **`ready`**:
 
 > **SWoC'27 Scoring Rule:** Every merged PR requires the `SWoC27` label and one difficulty label (`Easy`, `Medium`, or `Hard`).
 
-To claim an issue:
+To get assigned to an issue:
 
-1. Comment `/claim` on an issue labeled `ready` (do not work on unclaimed issues or issues already `claimed` by someone else).
-2. Contributors may hold at most **2 active claimed issues** at once (and **1** `good first issue` at a time).
-3. **5-day rule:** Open a linked PR within **5 days**. After 3 days of inactivity you will receive a reminder; after 5 days with no progress, the issue reopens so others can work on it. Comment `/unclaim` anytime if you need to step back.
+1. Comment `/assign` on an unassigned issue labeled `ready` (do not open PRs for unassigned issues or issues already assigned to someone else).
+2. Contributors may hold at most **5 active issues/PRs at the same time**. Once an assigned issue/PR is resolved and merged, that slot frees up so you can `/assign` another issue.
+3. Comment `/unassign` anytime if you can no longer work on an issue so others can pick it up.
 
 ---
 

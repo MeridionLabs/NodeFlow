@@ -36,18 +36,136 @@ body {
   color: var(--color-muted);
 }
 
+.route-nav {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+}
+
+.route-nav a[aria-current="page"] {
+  font-weight: 700;
+}
+
+.catalog-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 240px);
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+}
+
+.catalog-control {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.catalog-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.catalog-input,
+.catalog-select {
+  width: 100%;
+  min-height: 40px;
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.catalog-input::placeholder {
+  color: var(--color-muted);
+}
+
+.catalog-input:focus-visible,
+.catalog-select:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+  border-color: var(--color-accent);
+}
+
 .catalog-list {
   list-style: none;
+  margin: 0;
   padding: 0;
   display: grid;
   gap: var(--space-2);
 }
 
 .catalog-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   padding: var(--space-3);
+}
+
+.catalog-item-link {
+  font-weight: 600;
+}
+
+.catalog-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.catalog-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.catalog-badge-difficulty {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.catalog-badge-difficulty[data-difficulty="medium"],
+.catalog-badge-difficulty[data-difficulty="intermediate"] {
+  background: var(--color-surface);
+}
+
+.catalog-badge-difficulty[data-difficulty="hard"],
+.catalog-badge-difficulty[data-difficulty="advanced"] {
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+
+.catalog-empty {
+  margin: 0;
+  padding: var(--space-4) var(--space-3);
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-muted);
+  text-align: center;
+}
+
+@media (max-width: 560px) {
+  .catalog-controls {
+    grid-template-columns: 1fr;
+  }
 }
 
 a {
@@ -68,6 +186,83 @@ a {
   position: static;
   display: inline-block;
   padding: var(--space-2) var(--space-3);
+}
+
+.lru-lab {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.lru-lab form {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.lru-lab label {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.lru-lab input,
+.lru-lab select,
+.lru-lab button {
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-1) var(--space-2);
+  max-width: 100%;
+}
+
+.lru-lab input[type="number"] {
+  width: 6rem;
+}
+
+.lru-lab button {
+  cursor: pointer;
+}
+
+.lru-lab ol {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.lab-host {
+  overflow-wrap: anywhere;
+}
+
+.lab-host-header h2 {
+  margin-bottom: var(--space-2);
+}
+
+.lab-host-details {
+  color: var(--color-muted);
+}
+
+.lab-host-fallback {
+  margin-top: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.lab-host-fallback h2 {
+  margin-top: 0;
+}
+
+.lab-host-fallback p:last-child {
+  margin-bottom: 0;
 }
 
 .empty-state {

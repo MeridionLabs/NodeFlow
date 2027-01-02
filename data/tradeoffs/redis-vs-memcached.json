@@ -1,0 +1,76 @@
+{
+  "id": "redis-vs-memcached",
+  "title": "Redis vs Memcached",
+  "summary": "Redis and Memcached are in-memory data stores commonly used for caching. Redis offers advanced data structures, optional persistence, and built-in replication, while Memcached focuses on simple key-value caching with a multithreaded architecture. The right choice depends on application requirements.",
+  "options": {
+    "redis": {
+      "pros": [
+        "Supports persistence through RDB snapshots and Append-Only Files (AOF), allowing data recovery after restarts.",
+        "Provides multiple data structures, including strings, hashes, lists, sets, sorted sets, and streams.",
+        "Uses a mostly single-threaded command execution model, with optional I/O threads for network operations in modern versions.",
+        "Includes built-in primary-replica replication for maintaining copies of data across instances."
+      ],
+      "cons": [
+        "Persistence can introduce additional disk I/O, memory usage, and configuration complexity.",
+        "Its richer data structures and features may be unnecessary for applications that only need basic caching.",
+        "Command execution is mostly single-threaded, so long-running commands can affect the latency of other requests."
+      ],
+      "whenToUse": [
+        "When the application needs advanced data structures or atomic operations.",
+        "When cached data must survive restarts through persistence.",
+        "When built-in replication and high availability are important.",
+        "When Redis is needed for use cases such as caching, queues, counters, or real-time data processing."
+      ]
+    },
+    "memcached": {
+      "pros": [
+        "Uses a multithreaded architecture with worker threads to handle requests concurrently.",
+        "Provides a simple key-value caching model that is easy to understand and operate.",
+        "Focuses on in-memory caching with a lightweight feature set.",
+        "Works well for distributing simple cache workloads across multiple servers through client-side strategies."
+      ],
+      "cons": [
+        "Does not provide built-in persistence like Redis RDB or AOF.",
+        "Stores values as opaque data rather than providing Redis-style native data structures.",
+        "Does not include built-in replication; server selection and failover are generally handled by clients or the application.",
+        "Cached data can be lost when the server restarts or items are evicted."
+      ],
+      "whenToUse": [
+        "When the application needs straightforward key-value caching.",
+        "When simple cache operations and multithreaded request handling are priorities.",
+        "When persistence and built-in replication are not required.",
+        "When the application already handles cache distribution and failover through its client or infrastructure."
+      ]
+    }
+  },
+  "sources": [
+    {
+      "title": "Redis Persistence",
+      "url": "https://redis.io/docs/latest/management/persistence/"
+    },
+    {
+      "title": "Redis Data Types",
+      "url": "https://redis.io/docs/latest/develop/data-types/"
+    },
+    {
+      "title": "Redis Latency and Threading",
+      "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/optimization/latency/"
+    },
+    {
+      "title": "Redis Replication",
+      "url": "https://redis.io/docs/latest/management/replication/"
+    },
+    {
+      "title": "Memcached FAQ",
+      "url": "https://docs.memcached.org/userguide/faq/"
+    },
+    {
+      "title": "Memcached Hardware and Instances",
+      "url": "https://docs.memcached.org/serverguide/hardware/"
+    },
+    {
+      "title": "Memcached Basic Protocol",
+      "url": "https://docs.memcached.org/protocols/basic/"
+    }
+  ]
+}
