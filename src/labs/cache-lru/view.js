@@ -1,5 +1,9 @@
 import { createLabModel } from "./lab.js";
 
+export function mount(container) {
+  container.replaceChildren(createLabView(container.ownerDocument));
+}
+
 /** Build the interactive lab using native, keyboard-accessible controls. */
 export function createLabView(doc = document) {
   let model = createLabModel();

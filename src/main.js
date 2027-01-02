@@ -1,12 +1,7 @@
 import { startRouter } from "./router.js";
-import { createLabView as createLruView } from "./labs/cache-lru/view.js";
 import { openLab } from "./ui/lab-host.js";
 
 const APP_TITLE = "NodeFlow — Interactive System Design Simulator";
-
-const availableLabs = new Map([
-  ["cache-lru", { title: "LRU Cache Eviction", createView: createLruView }]
-]);
 
 const NAV = [
   { href: "#/", label: "Home", route: "home" },
@@ -77,13 +72,7 @@ async function homeNodes() {
     const list = document.createElement("ul");
     list.className = "catalog-list";
 
-    const catalogItems = [...items];
-    for (const [id, lab] of availableLabs) {
-      if (!catalogItems.some((item) => item.id === id)) {
-        catalogItems.push({ id, title: lab.title, status: "available" });
-      }
-    }
-    for (const item of catalogItems) {
+    for (const item of items) {
       const li = document.createElement("li");
       li.className = "catalog-item";
       const link = document.createElement("a");
@@ -103,15 +92,6 @@ async function homeNodes() {
 
 function routeNodes(route) {
   switch (route.name) {
-    case "lab":
-      if (availableLabs.has(route.params.id)) {
-        const lab = availableLabs.get(route.params.id);
-        return [heading(lab.title), lab.createView()];
-      }
-      return [
-        heading("Lab"),
-        paragraph(`Opened lab "${route.params.id}". The lab module will render in this view.`)
-      ];
     case "canvas":
       return [heading("Canvas"), paragraph("The architecture canvas will mount in this view.")];
     case "case":
