@@ -1,0 +1,84 @@
+{
+  "id": "cache-write-policies",
+  "title": "Write-Through vs Write-Back vs Write-Around",
+  "summary": "Cache write policies determine how updates are propagated between a cache and its underlying data store. Write-through updates both synchronously, write-back defers database persistence, and write-around bypasses cache population during writes. The appropriate policy depends on write latency, durability requirements, data freshness, and workload access patterns.",
+  "options": {
+    "write-through": {
+      "pros": [
+        "Updates both the cache and the underlying data store before acknowledging a successful write, reducing the stale-read window.",
+        "Acknowledged updates remain available in the underlying data store if the cache crashes, assuming durable database commits.",
+        "Recently written data is immediately available in the cache, reducing cache misses on subsequent reads."
+      ],
+      "cons": [
+        "Write latency increases because successful acknowledgement requires both storage operations to complete.",
+        "Caching every written record can consume memory unnecessarily and displace frequently accessed entries.",
+        "Partial failures and concurrent updates require additional coordination to prevent inconsistencies between the two stores."
+      ],
+      "whenToUse": [
+        "When recently updated data is frequently read.",
+        "When data durability and freshness are more important than minimizing write latency.",
+        "When the workload is read-heavy and the additional write overhead is acceptable."
+      ]
+    },
+    "write-back": {
+      "pros": [
+        "Reduces foreground write latency by acknowledging updates without waiting for the underlying data store.",
+        "Allows pending writes to be batched or coalesced, potentially reducing database load.",
+        "Recently updated values are available to readers accessing the cache before database persistence completes."
+      ],
+      "cons": [
+        "Acknowledged updates may be lost if the cache crashes before pending writes are durably persisted.",
+        "Readers accessing the underlying data store may receive stale values until asynchronous writes complete.",
+        "Frequently written but rarely read records can occupy valuable cache capacity.",
+        "Requires additional mechanisms for write ordering, retries, recovery, and safe eviction of unpersisted entries."
+      ],
+      "whenToUse": [
+        "When the application handles frequent writes and requires low write latency.",
+        "When delayed persistence and temporary inconsistencies are acceptable.",
+        "When repeated updates can be safely combined to reduce database write operations.",
+        "When suitable durability and recovery mechanisms are available for pending writes."
+      ]
+    },
+    "write-around": {
+      "pros": [
+        "Avoids populating the cache with newly written records that may never be read, reducing cache pollution.",
+        "Acknowledged updates remain in the underlying data store if the cache crashes, assuming durable database commits.",
+        "Avoids the overhead of populating the cache during writes, although existing entries may still require invalidation."
+      ],
+      "cons": [
+        "Write latency remains dependent on the underlying data store because persistence is synchronous.",
+        "The first read of an uncached or invalidated record requires access to the underlying data store.",
+        "Previously cached values can become stale if invalidation is delayed, fails, or is not performed.",
+        "Frequently updated and immediately read records may cause repeated cache misses and additional database load."
+      ],
+      "whenToUse": [
+        "When records are written frequently but accessed infrequently.",
+        "When performing bulk imports that would otherwise displace useful cached entries.",
+        "When preserving cache capacity for frequently accessed data is important.",
+        "When the application can tolerate cache misses following writes."
+      ]
+    }
+  },
+  "sources": [
+    {
+      "title": "Redis - Cache Layer Architecture",
+      "url": "https://redis.io/blog/cache-layer-architecture-guide/"
+    },
+    {
+      "title": "AWS - Caching Best Practices",
+      "url": "https://aws.amazon.com/caching/best-practices/"
+    },
+    {
+      "title": "AWS - Reactive Systems on AWS",
+      "url": "https://docs.aws.amazon.com/pdfs/whitepapers/latest/reactive-systems-on-aws/reactive-systems-on-aws.pdf#page=18"
+    },
+    {
+      "title": "Oracle Coherence - Caching Data Sources",
+      "url": "https://docs.oracle.com/en/middleware/standalone/coherence/26.1.0/develop-applications/caching-data-sources.html"
+    },
+    {
+      "title": "Microsoft Azure - Cache-Aside Pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+    }
+  ]
+}
