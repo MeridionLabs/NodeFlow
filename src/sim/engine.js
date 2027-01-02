@@ -91,8 +91,15 @@ function createEventQueue() {
  * @param {Array<{id?: string, from: string, to: string}>} options.edges
  * @param {Record<string, (params: object) => {onRequest: Function}>} options.registry
  * @param {number} [options.seed]
+ * @param {object|null} [options.failures] Optional deterministic failure controller.
  */
-export function createEngine({ nodes = [], edges = [], registry = {}, seed = 0 } = {}) {
+export function createEngine({
+  nodes = [],
+  edges = [],
+  registry = {},
+  seed = 0,
+  failures = null
+} = {}) {
   const rng = createRng(seed);
   const queue = createEventQueue();
 
@@ -137,15 +144,20 @@ export function createEngine({ nodes = [], edges = [], registry = {}, seed = 0 }
   function startService(node, state, request, edgeId, fromNodeId) {
     state.inFlight += 1;
     const startedAtMs = clockMs;
+    const isDown = Boolean(node.down || failures?.isNodeDown?.(node.id, clockMs));
     const ctx = {
       clockMs,
       nodeId: node.id,
       rng,
       outgoingEdges: outgoingByNode.get(node.id),
-      isDown: Boolean(node.down)
+      isDown
     };
     const result = handlers.get(node.id).onRequest(request, ctx) ?? {};
-    const serviceTimeMs = Math.max(0, Number(result.serviceTimeMs) || 0);
+    const baseServiceTimeMs = Math.max(0, Number(result.serviceTimeMs) || 0);
+    const addedLatencyMs = failures
+      ? Math.max(0, Number(failures.getAddedLatencyMs?.(node.id, clockMs, rng)) || 0)
+      : 0;
+    const serviceTimeMs = baseServiceTimeMs + addedLatencyMs;
     const nextHops = Array.isArray(result.nextHops) ? result.nextHops : [];
     schedule(serviceTimeMs, "service", {
       node,
@@ -171,10 +183,22 @@ export function createEngine({ nodes = [], edges = [], registry = {}, seed = 0 }
       return;
     }
 
+    if (edgeId !== null && failures?.shouldDropPacket?.(edgeId, clockMs, rng)) {
+      emit("reject", {
+        nodeId,
+        requestId: request.id,
+        status: BACKPRESSURE_STATUS,
+        reason: "packet_dropped",
+        edgeId,
+        fromNodeId
+      });
+      return;
+    }
+
     const state = stateByNode.get(nodeId);
     emit("arrive", { nodeId, requestId: request.id, edgeId, fromNodeId });
 
-    if (node.down) {
+    if (node.down || failures?.isNodeDown?.(nodeId, clockMs)) {
       emit("reject", {
         nodeId,
         requestId: request.id,
