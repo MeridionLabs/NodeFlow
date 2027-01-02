@@ -162,6 +162,56 @@ body {
   text-align: center;
 }
 
+.tradeoff-card {
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+
+.tradeoff-card-title {
+  margin: 0;
+}
+
+.tradeoff-card-summary {
+  margin: var(--space-2) 0 0;
+  color: var(--color-muted);
+}
+
+.tradeoff-card-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.tradeoff-option {
+  padding: var(--space-3);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.tradeoff-option-title {
+  margin: 0;
+}
+
+.tradeoff-option-heading {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.tradeoff-option-list {
+  margin: 0;
+  padding-left: var(--space-3);
+}
+
+.tradeoff-option-list li + li {
+  margin-top: var(--space-1);
+}
+
 @media (max-width: 560px) {
   .catalog-controls {
     grid-template-columns: 1fr;
