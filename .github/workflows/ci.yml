@@ -35,3 +35,6 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+      - name: Link check
+        run: node scripts/check-links.js
