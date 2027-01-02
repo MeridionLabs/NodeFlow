@@ -1,0 +1,69 @@
+{
+  "id": "consistent-vs-modulo-hashing",
+  "title": "Consistent Hashing vs Modulo Hashing",
+  "summary": "Modulo hashing (hash(key) % N) assigns keys directly to one of N nodes using remainder arithmetic, making it simple and fast for fixed-size clusters, but changing N typically remaps most keys. Consistent hashing places both nodes and keys on a circular hash ring so adding or removing a node only moves roughly 1 / N of keys on average, often paired with virtual nodes to smooth out key distribution. Neither approach automatically solves single-key traffic hot spots on its own.",
+  "options": {
+    "consistentHashing": {
+      "pros": [
+        "Minimizes key movement during membership changes: adding a node to an N-node cluster typically moves about 1 / (N + 1) of keys, and removing one moves about 1 / N (for example, around 20% when growing from 4 to 5 nodes, assuming balanced ring placement).",
+        "Supports virtual nodes (multiple ring tokens per physical node), which reduce skew in how many keys each node owns and let larger servers hold proportionally more tokens.",
+        "When a node fails with virtual nodes enabled, its keys are spread across multiple remaining peers rather than landing entirely on a single neighbor.",
+        "Well suited for dynamic caches, sharded stores, and distributed systems where nodes join, leave, or restart frequently."
+      ],
+      "cons": [
+        "More complex to implement and operate than modulo hashing, requiring ring state maintenance, a sorted token structure (commonly O(log(N * V)) binary search for V virtual nodes per node), and consistent membership views across clients.",
+        "Without enough virtual nodes, random placement on the ring can still leave some nodes owning noticeably larger key ranges than others.",
+        "Adding many virtual nodes increases memory usage for the ring metadata and slightly increases lookup and rebalancing overhead.",
+        "Does not prevent hot-key overload by itself: even with balanced key counts, a single very popular key still maps to one primary node unless paired with mitigations such as local caching, replication, key splitting, or bounded-load routing."
+      ],
+      "whenToUse": [
+        "When nodes are added, removed, or replaced regularly and preserving cache hit rates or minimizing data reshuffling matters.",
+        "When cluster nodes have different capacities and weighted token counts (virtual nodes) are helpful.",
+        "When you want a failed node's load redistributed across multiple surviving nodes rather than one neighbor.",
+        "When building distributed caches, partitioned key-value stores, or sticky routing layers with changing fleet sizes."
+      ]
+    },
+    "moduloHashing": {
+      "pros": [
+        "Extremely simple to implement and reason about: compute hash(key) % N to map any key directly to a node index.",
+        "O(1) lookup time with minimal memory overhead — only an ordered list of N nodes is needed, with no ring or virtual-node metadata.",
+        "Produces an even split of keys across nodes when the hash function is uniform and the key space is large.",
+        "Zero coordination overhead for token assignment or ring-state synchronization when the node list is static."
+      ],
+      "cons": [
+        "Changing the cluster size N changes the modulo result for most keys: assuming uniformly distributed hashes, growing from N to N + 1 nodes remaps roughly N / (N + 1) of keys (about 80% for 4 to 5 nodes, and over 90% for 10 to 11 nodes), and removing one node from N similarly remaps about (N - 1) / N of keys.",
+        "Large remapping waves can cause widespread cache misses (thundering herd on backing databases) or expensive data migrations during scaling and node failures.",
+        "Offers no built-in way to give stronger machines a larger share of keys without adding duplicate entries or extra weighting logic.",
+        "Does not protect against hot keys: every request for a single viral key hashes to the same node index, and a poorly distributed hash function can create additional skew across buckets."
+      ],
+      "whenToUse": [
+        "When the number of nodes or shards N is fixed or rarely changes.",
+        "When occasional full reshuffling or cache warm-up is acceptable and operational simplicity is the top priority.",
+        "When you need ultra-low-overhead O(1) partitioning inside a single process or static local pool (for example, fixed hash buckets or static shard tables).",
+        "When prototyping before cluster elasticity or zero-downtime rebalancing is required."
+      ]
+    }
+  },
+  "sources": [
+    {
+      "title": "Consistent Hashing and Random Trees (Karger et al., STOC 1997)",
+      "url": "https://doi.org/10.1145/258533.258660"
+    },
+    {
+      "title": "Dynamo: Amazon's Highly Available Key-Value Store (DeCandia et al., 2007)",
+      "url": "https://www.amazon.science/publications/dynamo-amazons-highly-available-key-value-store"
+    },
+    {
+      "title": "Apache Cassandra Architecture — Dynamo (Consistent Hashing and Virtual Nodes)",
+      "url": "https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html"
+    },
+    {
+      "title": "Consistent Hashing with Bounded Loads (Mirrokni, Thorup & Zadimoghaddam, arXiv)",
+      "url": "https://arxiv.org/abs/1608.01350"
+    },
+    {
+      "title": "Consistent Hashing with Bounded Loads (Google Research Blog)",
+      "url": "https://research.google/blog/consistent-hashing-with-bounded-loads/"
+    }
+  ]
+}
